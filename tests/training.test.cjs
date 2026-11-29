@@ -19,6 +19,7 @@ h.registerPartial("icons/fire", "");
 h.registerPartial("icons/avatar", "");
 h.registerHelper("foreach", function (items, options) {
     const visible = (items || []).filter((item) => options.hash.visibility === "all" || item.visibility !== "internal");
+    if (!visible.length) return options.inverse(this);
     return visible.map((item, index) => options.fn(item, {
         data: options.data,
         blockParams: Handlebars.Utils.blockParams([item, index], [null, null]),
@@ -92,14 +93,40 @@ test("the affected Scrum badge receives the circular edge treatment", () => {
     assert.doesNotMatch(other, /training-card--round/);
 });
 
-test("the schedule appears only on the first catalogue page", () => {
+test("the introduction precedes GitHub and separate Scrum details follow the Scrum heading", () => {
     const render = h.compile(read("training.hbs"));
     h.registerHelper("get", function (resource, options) {
+        if (resource === "pages") {
+            assert.equal(options.hash.filter, "slug:training-scrum-schedule");
+            assert.equal(options.hash.limit, "1");
+            return options.fn({pages: [{content: "Upcoming classes and participant recommendation"}]});
+        }
+        assert.equal(resource, "posts");
         return options.fn({posts: []});
     });
-    const context = {page: {content: "Upcoming classes"}, posts: [course()]};
-    assert.match(render(context, {data}), /Upcoming classes/);
+    const context = {page: {content: "Trainer introduction"}, posts: [course()]};
+    const html = render(context, {data});
+    assert.ok(html.indexOf("Trainer introduction") < html.indexOf('id="github"'));
+    assert.ok(html.indexOf('id="github"') < html.indexOf('id="scrum"'));
+    assert.ok(html.indexOf('id="scrum"') < html.indexOf("Upcoming classes and participant recommendation"));
+    assert.ok(html.indexOf("Upcoming classes and participant recommendation") < html.indexOf('id="azure"'));
+    assert.doesNotMatch(render(context, {data: {...data, paged: true}}), /Trainer introduction/);
     assert.doesNotMatch(render(context, {data: {...data, paged: true}}), /Upcoming classes/);
+});
+
+test("missing Scrum details degrade gracefully and query failures are reported", () => {
+    const render = h.compile(read("training.hbs"));
+    for (const fail of [false, true]) {
+        h.registerHelper("get", function (resource, options) {
+            if (resource === "pages") return fail ? options.inverse(this) : options.fn({pages: []});
+            return options.fn({posts: [course()]});
+        });
+        const html = render({page: {content: "Trainer introduction"}}, {data});
+        if (fail) assert.match(html, /Scrum training details could not be loaded/);
+        else assert.doesNotMatch(html, /Scrum training details could not be loaded/);
+        assert.match(html, /GH-200 GitHub Actions/);
+        assert.match(html, /id="azure"/);
+    }
 });
 
 test("the GitHub Star credential displays the official badge", () => {
@@ -120,6 +147,7 @@ test("the catalogue fetches all courses before grouping them without pagination"
     }));
     posts.push(course({title: "Phoenix course", tags: [tag("#training-phoenix-project")]}));
     h.registerHelper("get", function (resource, options) {
+        if (resource === "pages") return options.fn({pages: []});
         assert.equal(resource, "posts");
         assert.equal(options.hash.filter, "tag:hash-training");
         assert.equal(options.hash.limit, "100");
@@ -149,6 +177,7 @@ test("category feeds preserve featured-first alphabetical query order", () => {
         course({title: "Ordinary Zulu", featured: false}),
     ];
     h.registerHelper("get", function (resource, options) {
+        if (resource === "pages") return options.fn({pages: []});
         assert.equal(options.hash.order, "featured desc, title asc");
         return options.fn({posts});
     });

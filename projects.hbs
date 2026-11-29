@@ -1,5 +1,7 @@
 {{!< default}}
 
+{{#contentFor "page_title"}}Projects{{#match pagination.page ">" 1}} (Page {{pagination.page}}){{/match}} - {{@site.title}}{{/contentFor}}
+
 <main id="site-main" class="site-main outer">
     <div class="inner">
         <header class="projects-header">

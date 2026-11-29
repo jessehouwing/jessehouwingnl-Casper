@@ -84,7 +84,7 @@ function renderer({transform = source => source, omittedPartial} = {}) {
         blocks[name] = options.fn(this, {data: options.data});
         return "";
     });
-    h.registerHelper("block", name => new h.SafeString(blocks[name] || ""));
+    h.registerHelper("block", name => blocks[name]);
     h.registerHelper("post", function (options) { return options.fn(this, {data: options.data}); });
     h.registerHelper("foreach", function (items, options) {
         return (items || []).map((item, index) => {
@@ -97,6 +97,11 @@ function renderer({transform = source => source, omittedPartial} = {}) {
         return (source?.accounts || []).map(item => options.fn(item, {data: options.data})).join("");
     });
     h.registerHelper("get", function (resource, options) {
+        if (resource === "pages") {
+            assert.equal(options.hash.filter, "slug:training-scrum-schedule");
+            assert.equal(options.hash.limit, "1");
+            return options.fn({pages: [{content: "<p>Example Scrum schedule</p>"}]}, {data: options.data});
+        }
         assert.equal(resource, "posts");
         const posts = [post];
         return options.fn({posts, pagination}, {
@@ -133,7 +138,8 @@ function renderer({transform = source => source, omittedPartial} = {}) {
     h.registerHelper("author", function (options) {
         return options.fn(this.author || this, {data: options.data});
     });
-    for (const name of ["meta_title", "body_class", "post_class", "ghost_head", "ghost_foot", "navigation", "pagination", "date", "authors", "tags", "reading_time", "comment_count", "comments"]) {
+    h.registerHelper("meta_title", () => "Default page title");
+    for (const name of ["body_class", "post_class", "ghost_head", "ghost_foot", "navigation", "pagination", "date", "authors", "tags", "reading_time", "comment_count", "comments"]) {
         h.registerHelper(name, () => "");
     }
     for (const name of knownHelpers) {
@@ -182,6 +188,20 @@ test("partial parameters do not shadow Ghost helpers", () => {
     const files = [...fs.readdirSync(root).filter(file => file.endsWith(".hbs")), ...partialFiles()];
     for (const file of files) assertNoReservedPartialHashes(read(file), file);
     assert.throws(() => assertNoReservedPartialHashes('{{> "social-links" link_class="x"}}', "fixture"), /shadows a Ghost helper/);
+});
+
+test("projects titles identify the catalogue and its later pages", () => {
+    const {render} = renderer();
+    assert.match(render("projects", {...archive, pagination: {page: 1}}), /<title>Projects - Example publication<\/title>/);
+    assert.match(renderer().render("projects", {...archive, pagination: {page: 2}}), /<title>Projects \(Page 2\) - Example publication<\/title>/);
+    assert.match(renderer().render("index", archive), /<title>Default page title<\/title>/);
+});
+
+test("only the standalone Scrum schedule page is noindexed", () => {
+    const renderPage = slug => renderer().render("page", {...post, slug});
+    assert.match(renderPage("training-scrum-schedule"), /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(renderPage("another-page"), /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(renderer().render("post", {...post, slug: "training-scrum-schedule"}), /<meta name="robots" content="noindex" \/>/);
 });
 
 for (const [name, [context, expected]] of Object.entries(fixtures)) {
