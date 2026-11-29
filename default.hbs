@@ -8,6 +8,11 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="HandheldFriendly" content="True" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {{#is "page"}}
+        {{#post}}
+            {{#match slug "training-scrum-schedule"}}<meta name="robots" content="noindex" />{{/match}}
+        {{/post}}
+    {{/is}}
     
     {{!-- Preload critical resources to reduce render-blocking --}}
     <link rel="preload" as="style" href="{{asset "built/screen.css"}}" />

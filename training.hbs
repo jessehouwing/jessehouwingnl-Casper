@@ -13,6 +13,14 @@
             </nav>
         </header>
 
+        {{^is "paged"}}
+        {{#page}}
+        <div class="training-schedule gh-content">
+            {{content}}
+        </div>
+        {{/page}}
+        {{/is}}
+
         {{#get "posts" filter="tag:hash-training" limit="100" include="tags" order="featured desc, title asc"}}
         <section class="training-section" id="github">
             <h2>GitHub</h2>
@@ -26,6 +34,9 @@
             </div>
             {{> "training-feed" category="#training-github"}}
         </section>
+        {{else}}
+        <p>GitHub courses could not be loaded.</p>
+        {{/get}}
 
         <section class="training-section" id="scrum">
             <h2>Scrum</h2>
@@ -35,18 +46,25 @@
                     Professional Scrum Trainer
                 </a>
             </div>
-            {{#with ..}}
             {{^is "paged"}}
-            {{#page}}
+            {{#get "pages" filter="slug:training-scrum-schedule" limit="1"}}
+            {{#foreach pages}}
             <div class="training-schedule gh-content">
                 {{content}}
             </div>
-            {{/page}}
+            {{/foreach}}
+            {{else}}
+            <p>Scrum training details could not be loaded.</p>
+            {{/get}}
             {{/is}}
-            {{/with}}
+            {{#get "posts" filter="tag:hash-training" limit="100" include="tags" order="featured desc, title asc"}}
             {{> "training-feed" category="#training-scrum"}}
+            {{else}}
+            <p>Scrum courses could not be loaded.</p>
+            {{/get}}
         </section>
 
+        {{#get "posts" filter="tag:hash-training" limit="100" include="tags" order="featured desc, title asc"}}
         <section class="training-section" id="azure">
             <h2>Azure</h2>
             <div class="training-credentials">
@@ -60,6 +78,8 @@
             <h2>Phoenix Project</h2>
             {{> "training-feed" category="#training-phoenix-project"}}
         </section>
+        {{else}}
+        <p>Azure and Phoenix Project courses could not be loaded.</p>
         {{/get}}
     </div>
 </main>

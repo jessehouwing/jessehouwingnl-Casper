@@ -97,6 +97,11 @@ function renderer({transform = source => source, omittedPartial} = {}) {
         return (source?.accounts || []).map(item => options.fn(item, {data: options.data})).join("");
     });
     h.registerHelper("get", function (resource, options) {
+        if (resource === "pages") {
+            assert.equal(options.hash.filter, "slug:training-scrum-schedule");
+            assert.equal(options.hash.limit, "1");
+            return options.fn({pages: [{content: "<p>Example Scrum schedule</p>"}]}, {data: options.data});
+        }
         assert.equal(resource, "posts");
         const posts = [post];
         return options.fn({posts, pagination}, {
@@ -190,6 +195,13 @@ test("projects titles identify the catalogue and its later pages", () => {
     assert.match(render("projects", {...archive, pagination: {page: 1}}), /<title>Projects - Example publication<\/title>/);
     assert.match(renderer().render("projects", {...archive, pagination: {page: 2}}), /<title>Projects \(Page 2\) - Example publication<\/title>/);
     assert.match(renderer().render("index", archive), /<title>Default page title<\/title>/);
+});
+
+test("only the standalone Scrum schedule page is noindexed", () => {
+    const renderPage = slug => renderer().render("page", {...post, slug});
+    assert.match(renderPage("training-scrum-schedule"), /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(renderPage("another-page"), /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(renderer().render("post", {...post, slug: "training-scrum-schedule"}), /<meta name="robots" content="noindex" \/>/);
 });
 
 for (const [name, [context, expected]] of Object.entries(fixtures)) {
