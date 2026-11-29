@@ -13,14 +13,6 @@
             </nav>
         </header>
 
-        {{^is "paged"}}
-        {{#page}}
-        <section class="training-schedule gh-content" aria-label="Upcoming classes">
-            {{content}}
-        </section>
-        {{/page}}
-        {{/is}}
-
         {{#get "posts" filter="tag:hash-training" limit="100" include="tags" order="featured desc, title asc"}}
         <section class="training-section" id="github">
             <h2>GitHub</h2>
@@ -43,6 +35,15 @@
                     Professional Scrum Trainer
                 </a>
             </div>
+            {{#with ..}}
+            {{^is "paged"}}
+            {{#page}}
+            <div class="training-schedule gh-content">
+                {{content}}
+            </div>
+            {{/page}}
+            {{/is}}
+            {{/with}}
             {{> "training-feed" category="#training-scrum"}}
         </section>
 

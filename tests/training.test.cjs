@@ -92,13 +92,16 @@ test("the affected Scrum badge receives the circular edge treatment", () => {
     assert.doesNotMatch(other, /training-card--round/);
 });
 
-test("the schedule appears only on the first catalogue page", () => {
+test("the editable schedule and recommendation appear under Scrum after GitHub, only on page one", () => {
     const render = h.compile(read("training.hbs"));
     h.registerHelper("get", function (resource, options) {
         return options.fn({posts: []});
     });
-    const context = {page: {content: "Upcoming classes"}, posts: [course()]};
-    assert.match(render(context, {data}), /Upcoming classes/);
+    const context = {page: {content: "Upcoming classes and participant recommendation"}, posts: [course()]};
+    const html = render(context, {data});
+    assert.ok(html.indexOf('id="github"') < html.indexOf('id="scrum"'));
+    assert.ok(html.indexOf('id="scrum"') < html.indexOf("Upcoming classes and participant recommendation"));
+    assert.ok(html.indexOf("Upcoming classes and participant recommendation") < html.indexOf('id="azure"'));
     assert.doesNotMatch(render(context, {data: {...data, paged: true}}), /Upcoming classes/);
 });
 
