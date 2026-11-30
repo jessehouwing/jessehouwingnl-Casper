@@ -98,9 +98,16 @@ function renderer({transform = source => source, omittedPartial} = {}) {
     });
     h.registerHelper("get", function (resource, options) {
         if (resource === "pages") {
-            assert.equal(options.hash.filter, "slug:training-scrum-schedule");
+            assert.ok(
+                options.hash.filter === "slug:training-github-details" ||
+                options.hash.filter === "slug:training-scrum-schedule",
+                `Unexpected pages filter: ${options.hash.filter}`
+            );
             assert.equal(options.hash.limit, "1");
-            return options.fn({pages: [{content: "<p>Example Scrum schedule</p>"}]}, {data: options.data});
+            const content = options.hash.filter === "slug:training-github-details"
+                ? "<p>Example GitHub details</p>"
+                : "<p>Example Scrum schedule</p>";
+            return options.fn({pages: [{content}]}, {data: options.data});
         }
         assert.equal(resource, "posts");
         const posts = [post];
@@ -197,11 +204,13 @@ test("projects titles identify the catalogue and its later pages", () => {
     assert.match(renderer().render("index", archive), /<title>Default page title<\/title>/);
 });
 
-test("only the standalone Scrum schedule page is noindexed", () => {
+test("only the standalone training detail pages are noindexed", () => {
     const renderPage = slug => renderer().render("page", {...post, slug});
     assert.match(renderPage("training-scrum-schedule"), /<meta name="robots" content="noindex" \/>/);
+    assert.match(renderPage("training-github-details"), /<meta name="robots" content="noindex" \/>/);
     assert.doesNotMatch(renderPage("another-page"), /<meta name="robots" content="noindex" \/>/);
     assert.doesNotMatch(renderer().render("post", {...post, slug: "training-scrum-schedule"}), /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(renderer().render("post", {...post, slug: "training-github-details"}), /<meta name="robots" content="noindex" \/>/);
 });
 
 for (const [name, [context, expected]] of Object.entries(fixtures)) {

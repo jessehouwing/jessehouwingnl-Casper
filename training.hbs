@@ -21,7 +21,6 @@
         {{/page}}
         {{/is}}
 
-        {{#get "posts" filter="tag:hash-training" limit="100" include="tags" order="featured desc, title asc"}}
         <section class="training-section" id="github">
             <h2>GitHub</h2>
             <div class="training-credentials">
@@ -32,11 +31,21 @@
                 {{> "mvp-credential"}}
                 {{> "mct-credential"}}
             </div>
+            {{^is "paged"}}
+            {{#get "pages" filter="slug:training-github-details" limit="1"}}
+            {{#foreach pages}}
+            <div class="training-schedule gh-content">
+                {{content}}
+            </div>
+            {{/foreach}}
+            {{/get}}
+            {{/is}}
+            {{#get "posts" filter="tag:hash-training" limit="100" include="tags" order="featured desc, title asc"}}
             {{> "training-feed" category="#training-github"}}
+            {{else}}
+            <p>GitHub courses could not be loaded.</p>
+            {{/get}}
         </section>
-        {{else}}
-        <p>GitHub courses could not be loaded.</p>
-        {{/get}}
 
         <section class="training-section" id="scrum">
             <h2>Scrum</h2>

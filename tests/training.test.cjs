@@ -97,8 +97,11 @@ test("the introduction precedes GitHub and separate Scrum details follow the Scr
     const render = h.compile(read("training.hbs"));
     h.registerHelper("get", function (resource, options) {
         if (resource === "pages") {
-            assert.equal(options.hash.filter, "slug:training-scrum-schedule");
             assert.equal(options.hash.limit, "1");
+            if (options.hash.filter === "slug:training-github-details") {
+                return options.fn({pages: [{content: "GitHub participant review"}]});
+            }
+            assert.equal(options.hash.filter, "slug:training-scrum-schedule");
             return options.fn({pages: [{content: "Upcoming classes and participant recommendation"}]});
         }
         assert.equal(resource, "posts");
@@ -107,11 +110,55 @@ test("the introduction precedes GitHub and separate Scrum details follow the Scr
     const context = {page: {content: "Trainer introduction"}, posts: [course()]};
     const html = render(context, {data});
     assert.ok(html.indexOf("Trainer introduction") < html.indexOf('id="github"'));
-    assert.ok(html.indexOf('id="github"') < html.indexOf('id="scrum"'));
+    assert.ok(html.indexOf('id="github"') < html.indexOf("GitHub participant review"));
+    assert.ok(html.indexOf("GitHub participant review") < html.indexOf('id="scrum"'));
     assert.ok(html.indexOf('id="scrum"') < html.indexOf("Upcoming classes and participant recommendation"));
     assert.ok(html.indexOf("Upcoming classes and participant recommendation") < html.indexOf('id="azure"'));
-    assert.doesNotMatch(render(context, {data: {...data, paged: true}}), /Trainer introduction/);
-    assert.doesNotMatch(render(context, {data: {...data, paged: true}}), /Upcoming classes/);
+    const pagedHtml = render(context, {data: {...data, paged: true}});
+    assert.doesNotMatch(pagedHtml, /Trainer introduction/);
+    assert.doesNotMatch(pagedHtml, /GitHub participant review/);
+    assert.doesNotMatch(pagedHtml, /Upcoming classes/);
+});
+
+test("GitHub details render above GitHub courses on page 1, omit on paged views, and degrade silently when absent", () => {
+    const render = h.compile(read("training.hbs"));
+    h.registerHelper("get", function (resource, options) {
+        if (resource === "pages") {
+            assert.equal(options.hash.limit, "1");
+            if (options.hash.filter === "slug:training-github-details") {
+                return options.fn({pages: [{content: "<blockquote>Great GitHub training!</blockquote>"}]});
+            }
+            return options.fn({pages: []});
+        }
+        return options.fn({posts: [course()]});
+    });
+    const html = render({page: {}}, {data});
+    const github = html.match(/<section class="training-section" id="github">[^]*?<\/section>/)[0];
+    assert.match(github, /training-schedule gh-content/);
+    assert.ok(github.indexOf("training-credentials") < github.indexOf("Great GitHub training!"));
+    assert.ok(github.indexOf("Great GitHub training!") < github.indexOf("GH-200 GitHub Actions"));
+
+    const pagedHtml = render({page: {}}, {data: {...data, paged: true}});
+    const pagedGithub = pagedHtml.match(/<section class="training-section" id="github">[^]*?<\/section>/)[0];
+    assert.doesNotMatch(pagedGithub, /Great GitHub training!/);
+    assert.match(pagedGithub, /GH-200 GitHub Actions/);
+
+    for (const fail of [false, true]) {
+        h.registerHelper("get", function (resource, options) {
+            if (resource === "pages") {
+                if (options.hash.filter === "slug:training-github-details") {
+                    return fail ? options.inverse(this) : options.fn({pages: []});
+                }
+                return options.fn({pages: []});
+            }
+            return options.fn({posts: [course()]});
+        });
+        const absentHtml = render({page: {}}, {data});
+        const absentGithub = absentHtml.match(/<section class="training-section" id="github">[^]*?<\/section>/)[0];
+        assert.doesNotMatch(absentGithub, /training-schedule/);
+        assert.doesNotMatch(absentGithub, /could not be loaded/);
+        assert.match(absentGithub, /GH-200 GitHub Actions/);
+    }
 });
 
 test("missing Scrum details degrade gracefully and query failures are reported", () => {
