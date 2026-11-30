@@ -204,11 +204,13 @@ test("projects titles identify the catalogue and its later pages", () => {
     assert.match(renderer().render("index", archive), /<title>Default page title<\/title>/);
 });
 
-test("only the standalone Scrum schedule page is noindexed", () => {
+test("only the standalone training detail pages are noindexed", () => {
     const renderPage = slug => renderer().render("page", {...post, slug});
     assert.match(renderPage("training-scrum-schedule"), /<meta name="robots" content="noindex" \/>/);
+    assert.match(renderPage("training-github-details"), /<meta name="robots" content="noindex" \/>/);
     assert.doesNotMatch(renderPage("another-page"), /<meta name="robots" content="noindex" \/>/);
     assert.doesNotMatch(renderer().render("post", {...post, slug: "training-scrum-schedule"}), /<meta name="robots" content="noindex" \/>/);
+    assert.doesNotMatch(renderer().render("post", {...post, slug: "training-github-details"}), /<meta name="robots" content="noindex" \/>/);
 });
 
 for (const [name, [context, expected]] of Object.entries(fixtures)) {
