@@ -331,44 +331,44 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tryghost/mongo-knex@npm:^0.11.2":
-  version: 0.11.2
-  resolution: "@tryghost/mongo-knex@npm:0.11.2"
+"@tryghost/mongo-knex@npm:^0.13.1":
+  version: 0.13.1
+  resolution: "@tryghost/mongo-knex@npm:0.13.1"
   dependencies:
     debug: "npm:4.4.3"
     lodash: "npm:4.18.1"
-  checksum: 10c0/48f5f6ccd4ecda1e4615d8dbc72aa427edea8f80fe85be0a6ca73e47b8cacb5ad870481d207cad3ca95a1734be98aa722943b56a1d07e6640acc9330609d0752
+  checksum: 10c0/6f5769e8a718deeffdebd260eac373d315e41e80f83daca45c0f119474e583d53660f7e4939c1eda10f12f92a52aa19dd5c9064beb46c53159eaee2331daa9aa
   languageName: node
   linkType: hard
 
-"@tryghost/mongo-utils@npm:^0.6.6":
-  version: 0.6.6
-  resolution: "@tryghost/mongo-utils@npm:0.6.6"
+"@tryghost/mongo-utils@npm:^0.7.1":
+  version: 0.7.1
+  resolution: "@tryghost/mongo-utils@npm:0.7.1"
   dependencies:
     lodash: "npm:4.18.1"
-  checksum: 10c0/26ea349e5a9a75b2a4663c4d74d68a0503617de778ed9fff7abd9d262771699d706160547d9400c4a0e8a82b8a38c29b9d6688fcdc512ca240ca04f6a3574129
+  checksum: 10c0/e944614f0ebe7daf7ca5d0b189e06e08f294b432a06d26d4cb88d3d2c6cddb75f611483a947ea9c91c79f7263679fab417ed9d51f73f5c1bd66149368fbc6f9d
   languageName: node
   linkType: hard
 
-"@tryghost/nql-lang@npm:^0.7.1":
-  version: 0.7.1
-  resolution: "@tryghost/nql-lang@npm:0.7.1"
+"@tryghost/nql-lang@npm:^0.8.2":
+  version: 0.8.2
+  resolution: "@tryghost/nql-lang@npm:0.8.2"
   dependencies:
     luxon: "npm:3.7.2"
-  checksum: 10c0/9e7ed093aa5df79e3d3c6abd4f4d6eed3b9da254e605245885092956d17170de34a054388587b7581b649562b161207cb0708f118d72147ef8d2e0e3ad4927cb
+  checksum: 10c0/8958bb446e1ed5bac49015076df4df5b4756f556df85a0ba8996c3b43aa6ef3f616188c4e4fde12364311f42947bc34b26b1686a3d484d2288b671c1660fd8b9
   languageName: node
   linkType: hard
 
-"@tryghost/nql@npm:^0.13.4":
-  version: 0.13.5
-  resolution: "@tryghost/nql@npm:0.13.5"
+"@tryghost/nql@npm:^0.14.0":
+  version: 0.14.2
+  resolution: "@tryghost/nql@npm:0.14.2"
   dependencies:
-    "@tryghost/mongo-knex": "npm:^0.11.2"
-    "@tryghost/mongo-utils": "npm:^0.6.6"
-    "@tryghost/nql-lang": "npm:^0.7.1"
+    "@tryghost/mongo-knex": "npm:^0.13.1"
+    "@tryghost/mongo-utils": "npm:^0.7.1"
+    "@tryghost/nql-lang": "npm:^0.8.2"
     lodash: "npm:4.18.1"
     mingo: "npm:2.5.3"
-  checksum: 10c0/0df68739956647ecb1de99be04210cdcce47830a26e0ea9fc0316ef8c1ddf5da4c00b401ebabc8eae66481c1a7abd0e947fdcd15acd882a3bcbc1b5b50caefa1
+  checksum: 10c0/b0901c122ce193a3626359fe775ed072f73a60a39d1dc60993b6bbadb75b7b0da78bcabbd03e3f1be958f55b691960a4a93af35461b2c45657446bfa1d657f9f
   languageName: node
   linkType: hard
 
@@ -954,7 +954,7 @@ __metadata:
     autoprefixer: "npm:^10.7.0"
     beeper: "npm:^3.0.0"
     cssnano: "npm:^9.9.0"
-    gscan: "npm:^6.7.0"
+    gscan: "npm:^6.8.0"
     gulp: "npm:^5.0.1"
     gulp-concat: "npm:2.6.1"
     gulp-livereload: "npm:4.0.2"
@@ -1892,23 +1892,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"gscan@npm:^6.7.0":
-  version: 6.7.0
-  resolution: "gscan@npm:6.7.0"
+"gscan@npm:^6.8.0":
+  version: 6.8.0
+  resolution: "gscan@npm:6.8.0"
   dependencies:
     "@tryghost/debug": "npm:^2.3.19"
     "@tryghost/errors": "npm:^3.4.5"
-    "@tryghost/nql": "npm:^0.13.4"
+    "@tryghost/nql": "npm:^0.14.0"
     "@tryghost/pretty-cli": "npm:^3.4.1"
     "@tryghost/zip": "npm:^4.0.0"
     chalk: "npm:6.0.1"
     handlebars: "npm:4.7.10"
     lodash: "npm:4.18.1"
-    semver: "npm:7.8.5"
+    semver: "npm:7.8.6"
     validator: "npm:^13.0.0"
   bin:
     gscan: bin/cli.js
-  checksum: 10c0/429a4ca8dc91e1268b9854ffd813bdbdc1f4a3ef9726e8b24635e0193e2f170efc600f71863f6405bfe0d4d390e2b1b0b42b13c94fd84757c511dc5517c52ccb
+  checksum: 10c0/79432528c01ad5edec93f3690641691253e32017492bc8996cf609e1e9c498f82f7a4211a9e11402a73815884d7a16c715f539c9a97ee52ef11d691de374c9db
   languageName: node
   linkType: hard
 
@@ -3220,12 +3220,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:7.8.5":
-  version: 7.8.5
-  resolution: "semver@npm:7.8.5"
+"semver@npm:7.8.6, semver@npm:^7.3.5":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
   bin:
     semver: bin/semver.js
-  checksum: 10c0/b1f3127a5be8125a94f37188b361c212466c292c6910adce3ec106cff5dc211ccaedc4739c11bb70fda59d6fc1f040a9bca289f4e093451521a2372e5231fe0c
+  checksum: 10c0/bf0a4d16eb067e5391323649e46b4a268644d7f8ee88e37c7668d35e861ec145b6e7df576d898007fc0d9a2cedcbc33f71460aa3bbea18eedfa5af58c064d7fe
   languageName: node
   linkType: hard
 
@@ -3235,15 +3235,6 @@ __metadata:
   bin:
     semver: bin/semver.js
   checksum: 10c0/210073b9a7ca6e854ae003d2a735937ac9bce09b34975f28e1dd4c9fce41c1ebfa11aa2babf25ed72c1c79037db39ef7cfba441d05888d558745f47becc14c8f
-  languageName: node
-  linkType: hard
-
-"semver@npm:^7.3.5":
-  version: 7.8.6
-  resolution: "semver@npm:7.8.6"
-  bin:
-    semver: bin/semver.js
-  checksum: 10c0/bf0a4d16eb067e5391323649e46b4a268644d7f8ee88e37c7668d35e861ec145b6e7df576d898007fc0d9a2cedcbc33f71460aa3bbea18eedfa5af58c064d7fe
   languageName: node
   linkType: hard
 
