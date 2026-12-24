@@ -287,8 +287,14 @@ body {
 }
 
 ::selection {
+    color: #15171a;
     text-shadow: none;
     background: #daf2fd;
+}
+
+html.dark-mode ::selection {
+    color: #fff;
+    background: #24566a;
 }
 
 hr {
